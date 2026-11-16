@@ -8,9 +8,29 @@ black(a)
 rainbow-light = linear-gradient(to right, oklch(0.80 0.10 0), oklch(0.80 0.10 30), oklch(0.80 0.10 60), oklch(0.80 0.10 90), oklch(0.80 0.10 120), oklch(0.80 0.10 150), oklch(0.80 0.10 180), oklch(0.80 0.10 210), oklch(0.80 0.10 240), oklch(0.80 0.10 270), oklch(0.80 0.10 300), oklch(0.80 0.10 330), oklch(0.80 0.10 360))
 rainbow-dark = linear-gradient(to right, oklch(0.70 0.10 0), oklch(0.70 0.10 30), oklch(0.70 0.10 60), oklch(0.70 0.10 90), oklch(0.70 0.10 120), oklch(0.70 0.10 150), oklch(0.70 0.10 180), oklch(0.70 0.10 210), oklch(0.70 0.10 240), oklch(0.70 0.10 270), oklch(0.70 0.10 300), oklch(0.70 0.10 330), oklch(0.70 0.10 360))
 
+/*
+ * 配色体系（tonal palette）
+ * - 所有颜色都由 --hue 派生，随机预设 / 手动选色都会整体换色
+ * - --chroma：按色相自动调节鲜艳度。OKLCH 中同样的色度在不同色相上观感不同
+ *   （绿、青容易刺眼发浑，粉紫则偏淡），用余弦曲线让粉紫段略高、绿青段略低：
+ *   340° ≈ 0.11，160° ≈ 0.07
+ * - --hue-tertiary：撞色点缀的辅色相。预设在 config.ts 中配置 accentHue 时由脚本写到 <html> 上
+ *   （樱紫配天青、夜蓝配樱粉……），否则回退为主色相 + 35°
+ * - --hue-night：暗色模式的“星夜”底色色相。无论随机到哪个预设，暗色表面统一偏靛紫，
+ *   只有主色/辅色随预设变化
+ * 这几项包含 Stylus 内置函数同名的 cos() 等，用 unquote 原样输出
+ */
 :root
   --radius-large 1rem
   --content-delay 150ms
+  /* 兜底：Layout.astro 的首屏脚本会在 <html> 上内联覆盖 --hue；脚本不可用时退回站点默认色相 */
+  --hue var(--configHue, 250)
+  --chroma unquote("calc(0.09 + 0.02 * cos((var(--hue) - 340) * 1deg))")
+  --chroma-strong unquote("calc(var(--chroma) * 1.3)")
+  --chroma-soft unquote("calc(var(--chroma) * 0.8)")
+  --hue-tertiary unquote("calc(var(--hue) + 35)")
+  --chroma-tertiary unquote("calc(0.09 + 0.02 * cos((var(--hue-tertiary) - 340) * 1deg))")
+  --hue-night 275
 
 /* An util to define variables that vary with light and dark mode */
 define(vars)
@@ -23,21 +43,53 @@ define(vars)
         {key}: value[1]
 
 define({
-  --primary: oklch(0.70 0.14 var(--hue)) oklch(0.75 0.14 var(--hue))
-  --page-bg: oklch(0.95 0.01 var(--hue)) oklch(0.16 0.014 var(--hue))
-  --card-bg: white oklch(0.23 0.015 var(--hue))
+  /* ---------- 主色 ---------- */
+  /* 文字 / 图标 / 链接 / 实心按钮底色，亮色下对白底对比度 ≥ 5.7 */
+  --primary: oklch(0.50 var(--chroma) var(--hue)) oklch(0.82 var(--chroma-soft) var(--hue))
+  /* 实心主色块上的文字 */
+  --on-primary: oklch(0.99 0.01 var(--hue)) oklch(0.24 0.05 var(--hue))
+  /* 装饰色：标题色条、指示点等不承载文字的地方，比 --primary 更明亮 */
+  --primary-deco: oklch(0.70 var(--chroma-strong) var(--hue)) oklch(0.72 var(--chroma) var(--hue))
+  /* 主色容器：浅色底 + 深色字 */
+  --primary-container: oklch(0.92 0.045 var(--hue)) oklch(0.36 0.06 var(--hue))
+  --on-primary-container: oklch(0.36 0.08 var(--hue)) oklch(0.92 0.04 var(--hue))
 
-  --btn-content: oklch(0.55 0.12 var(--hue)) oklch(0.75 0.1 var(--hue))
+  /* ---------- 辅色（撞色点缀，只用于小面积装饰） ---------- */
+  --tertiary: oklch(0.52 var(--chroma-tertiary) var(--hue-tertiary)) oklch(0.84 var(--chroma-tertiary) var(--hue-tertiary))
+  --tertiary-deco: oklch(0.74 var(--chroma-tertiary) var(--hue-tertiary)) oklch(0.76 var(--chroma-tertiary) var(--hue-tertiary))
+  --tertiary-container: oklch(0.92 0.05 var(--hue-tertiary)) oklch(0.36 0.06 var(--hue-tertiary))
+  --on-tertiary-container: oklch(0.38 0.09 var(--hue-tertiary)) oklch(0.92 0.045 var(--hue-tertiary))
 
-  --btn-regular-bg: oklch(0.95 0.025 var(--hue)) oklch(0.33 0.035 var(--hue))
-  --btn-regular-bg-hover: oklch(0.9 0.05 var(--hue)) oklch(0.38 0.04 var(--hue))
-  --btn-regular-bg-active: oklch(0.85 0.08 var(--hue)) oklch(0.43 0.045 var(--hue))
+  /* 中性色相：亮色跟随主色，暗色统一为星夜靛紫（Tailwind 的 gray/black/white 也读它） */
+  --hue-neutral: var(--hue) var(--hue-night)
 
-  --btn-plain-bg-hover: oklch(0.95 0.025 var(--hue)) oklch(0.30 0.035 var(--hue))
-  --btn-plain-bg-active: oklch(0.98 0.01 var(--hue)) oklch(0.27 0.025 var(--hue))
+  /* ---------- 表面层级（暗色为星夜底） ---------- */
+  --page-bg: oklch(0.975 0.012 var(--hue)) oklch(0.165 0.024 var(--hue-night))
+  --card-bg: white oklch(0.205 0.028 var(--hue-night))
+  --surface-container-low: oklch(0.962 0.014 var(--hue)) oklch(0.235 0.03 var(--hue-night))
+  --surface-container: oklch(0.945 0.017 var(--hue)) oklch(0.265 0.032 var(--hue-night))
+  --surface-container-high: oklch(0.925 0.02 var(--hue)) oklch(0.295 0.034 var(--hue-night))
 
-  --btn-card-bg-hover: oklch(0.98 0.005 var(--hue)) oklch(0.3 0.03 var(--hue))
-  --btn-card-bg-active: oklch(0.9 0.03 var(--hue)) oklch(0.35 0.035 var(--hue))
+  /* ---------- 文字（带色调的中性色） ---------- */
+  --text-strong: oklch(0.30 0.018 var(--hue)) oklch(0.93 0.014 var(--hue-night))
+  --text-body: oklch(0.40 0.018 var(--hue)) oklch(0.84 0.018 var(--hue-night))
+  --text-muted: oklch(0.52 0.016 var(--hue)) oklch(0.72 0.022 var(--hue-night))
+  --text-faint: oklch(0.70 0.012 var(--hue)) oklch(0.54 0.022 var(--hue-night))
+  --text-fainter: oklch(0.76 0.01 var(--hue)) oklch(0.47 0.02 var(--hue-night))
+  --text-disabled: oklch(0.88 0.008 var(--hue)) oklch(0.34 0.016 var(--hue-night))
+
+  /* ---------- 按钮 / 芯片 ---------- */
+  --btn-content: oklch(0.45 0.05 var(--hue)) oklch(0.84 0.04 var(--hue))
+
+  --btn-regular-bg: oklch(0.955 0.02 var(--hue)) oklch(0.27 0.035 var(--hue-night))
+  --btn-regular-bg-hover: oklch(0.93 0.03 var(--hue)) oklch(0.31 0.04 var(--hue-night))
+  --btn-regular-bg-active: oklch(0.90 0.045 var(--hue)) oklch(0.35 0.045 var(--hue-night))
+
+  --btn-plain-bg-hover: oklch(0.955 0.02 var(--hue)) oklch(0.27 0.035 var(--hue-night))
+  --btn-plain-bg-active: oklch(0.93 0.03 var(--hue)) oklch(0.24 0.03 var(--hue-night))
+
+  --btn-card-bg-hover: oklch(0.975 0.01 var(--hue)) oklch(0.245 0.03 var(--hue-night))
+  --btn-card-bg-active: oklch(0.94 0.025 var(--hue)) oklch(0.285 0.035 var(--hue-night))
 
   --enter-btn-bg: var(--btn-regular-bg)
   --enter-btn-bg-hover: var(--btn-regular-bg-hover)
@@ -45,43 +97,52 @@ define({
 
   --deep-text: oklch(0.25 0.02 var(--hue))
 
-  --title-active: oklch(0.6 0.1 var(--hue))
+  --title-active: var(--primary)
 
-  --line-divider: black(0.08) white(0.08)
+  --line-divider: oklch(0.92 0.012 var(--hue)) oklch(0.28 0.028 var(--hue-night))
 
-  --line-color: black(0.1) white(0.1)
-  --meta-divider: black(0.2) white(0.2)
+  --line-color: oklch(0.89 0.014 var(--hue)) oklch(0.31 0.03 var(--hue-night))
+  --meta-divider: oklch(0.80 0.014 var(--hue)) oklch(0.42 0.03 var(--hue-night))
 
   --inline-code-bg: var(--btn-regular-bg)
   --inline-code-color: var(--btn-content)
-  --selection-bg: oklch(0.90 0.05 var(--hue)) oklch(0.40 0.08 var(--hue))
-  --codeblock-selection: oklch(0.40 0.08 var(--hue))
-  --codeblock-bg: oklch(0.17 0.015 var(--hue)) oklch(0.17 0.015 var(--hue))
-  --codeblock-topbar-bg: oklch(0.3 0.02 var(--hue)) oklch(0.12 0.015 var(--hue))
+  --selection-bg: oklch(0.90 0.06 var(--hue)) oklch(0.40 0.08 var(--hue))
 
-  --license-block-bg: black(0.03) var(--codeblock-bg)
+  /* ---------- 代码块：亮色用浅色表面，暗色用深色表面 ---------- */
+  --codeblock-selection: oklch(0.88 0.05 var(--hue)) oklch(0.40 0.08 var(--hue))
+  --codeblock-bg: oklch(0.965 0.014 var(--hue)) oklch(0.14 0.024 var(--hue-night))
+  --codeblock-topbar-bg: oklch(0.935 0.018 var(--hue)) oklch(0.115 0.022 var(--hue-night))
+  --codeblock-badge-color: oklch(0.45 0.06 var(--hue)) oklch(0.80 0.06 var(--hue))
+  --codeblock-badge-bg: oklch(0.92 0.025 var(--hue)) oklch(0.26 0.035 var(--hue-night))
+  --codeblock-btn-color: oklch(0.40 0.06 var(--hue)) oklch(0.85 0.06 var(--hue))
+  --codeblock-btn-bg: oklch(0.93 0.025 var(--hue)) oklch(0.28 0.035 var(--hue-night))
+  --codeblock-btn-bg-hover: oklch(0.90 0.035 var(--hue)) oklch(0.33 0.04 var(--hue-night))
+  --codeblock-btn-bg-active: oklch(0.87 0.045 var(--hue)) oklch(0.38 0.045 var(--hue-night))
+  --codeblock-btn-shadow: oklch(0.40 0.05 var(--hue)) black
 
-  --link-underline: oklch(0.93 0.04 var(--hue)) oklch(0.40 0.08 var(--hue))
-  --link-hover: oklch(0.95 0.025 var(--hue)) oklch(0.40 0.08 var(--hue))
-  --link-active: oklch(0.90 0.05 var(--hue)) oklch(0.35 0.07 var(--hue))
+  --license-block-bg: var(--surface-container-low)
 
-  --float-panel-bg: white oklch(0.19 0.015 var(--hue))
+  --link-underline: oklch(0.88 0.05 var(--hue)) oklch(0.40 0.07 var(--hue))
+  --link-hover: oklch(0.82 0.07 var(--hue)) oklch(0.50 0.08 var(--hue))
+  --link-active: oklch(0.76 0.09 var(--hue)) oklch(0.45 0.08 var(--hue))
 
-  --nav-panel-bg: rgba(255, 255, 255, 0.70) rgba(25, 26, 30, 0.66)
-  --nav-search-panel-bg: rgba(255, 255, 255, 0.76) rgba(25, 26, 30, 0.72)
-  --nav-theme-panel-bg: rgba(255, 255, 255, 0.70) rgba(25, 26, 30, 0.66)
-  --nav-scheme-panel-bg: rgba(255, 255, 255, 0.66) rgba(25, 26, 30, 0.62)
+  --float-panel-bg: white oklch(0.205 0.028 var(--hue-night))
+
+  --nav-panel-bg: rgba(255, 255, 255, 0.70) unquote("oklch(0.205 0.028 var(--hue-night) / 0.66)")
+  --nav-search-panel-bg: rgba(255, 255, 255, 0.76) unquote("oklch(0.205 0.028 var(--hue-night) / 0.72)")
+  --nav-theme-panel-bg: rgba(255, 255, 255, 0.70) unquote("oklch(0.205 0.028 var(--hue-night) / 0.66)")
+  --nav-scheme-panel-bg: rgba(255, 255, 255, 0.66) unquote("oklch(0.205 0.028 var(--hue-night) / 0.62)")
   --nav-panel-border: rgba(255, 255, 255, 0.62) rgba(255, 255, 255, 0.10)
   --nav-panel-highlight: rgba(255, 255, 255, 0.72) rgba(255, 255, 255, 0.08)
-  --nav-panel-shadow: rgba(38, 56, 86, 0.16) rgba(0, 0, 0, 0.34)
+  --nav-panel-shadow: unquote("oklch(0.35 0.05 var(--hue) / 0.16)") rgba(0, 0, 0, 0.34)
 
-  --scrollbar-bg-light: black(0.4)
-  --scrollbar-bg-hover-light: black(0.5)
-  --scrollbar-bg-active-light: black(0.6)
+  --scrollbar-bg-light: unquote("oklch(0.30 0.03 var(--hue) / 0.35)")
+  --scrollbar-bg-hover-light: unquote("oklch(0.30 0.03 var(--hue) / 0.48)")
+  --scrollbar-bg-active-light: unquote("oklch(0.30 0.03 var(--hue) / 0.6)")
 
-  --scrollbar-bg-dark: white(0.4)
-  --scrollbar-bg-hover-dark: white(0.5)
-  --scrollbar-bg-active-dark: white(0.6)
+  --scrollbar-bg-dark: unquote("oklch(0.90 0.03 var(--hue-night) / 0.35)")
+  --scrollbar-bg-hover-dark: unquote("oklch(0.90 0.03 var(--hue-night) / 0.48)")
+  --scrollbar-bg-active-dark: unquote("oklch(0.90 0.03 var(--hue-night) / 0.6)")
 
   --scrollbar-bg: var(--scrollbar-bg-light) var(--scrollbar-bg-dark)
   --scrollbar-bg-hover: var(--scrollbar-bg-hover-light) var(--scrollbar-bg-hover-dark)
@@ -92,15 +153,23 @@ define({
   --display-light-icon: 1 0
   --display-dark-icon: 0 1
 
-  --admonitions-color-tip: oklch(0.7 0.14 180) oklch(0.75 0.14 180)
-  --admonitions-color-note: oklch(0.7 0.14 250) oklch(0.75 0.14 250)
-  --admonitions-color-important: oklch(0.7 0.14 310) oklch(0.75 0.14 310)
-  --admonitions-color-warning: oklch(0.7 0.14 60) oklch(0.75 0.14 60)
-  --admonitions-color-caution: oklch(0.6 0.2 25) oklch(0.65 0.2 25)
+  /* 提示框：note 跟随主题色，其余为固定语义色，色度调低与整体协调 */
+  --admonitions-color-tip: oklch(0.58 0.10 175) oklch(0.80 0.09 175)
+  --admonitions-color-note: var(--primary)
+  --admonitions-color-important: oklch(0.55 0.12 305) oklch(0.80 0.09 305)
+  --admonitions-color-warning: oklch(0.62 0.12 65) oklch(0.82 0.10 75)
+  --admonitions-color-caution: oklch(0.56 0.15 25) oklch(0.74 0.13 25)
 
-  --toc-badge-bg: oklch(0.89 0.050 var(--hue)) var(--btn-regular-bg)
-  --toc-btn-hover: oklch(0.926 0.015 var(--hue)) oklch(0.22 0.02 var(--hue))
-  --toc-btn-active: oklch(0.90 0.015 var(--hue)) oklch(0.25 0.02 var(--hue))
+  /* Bangumi 观看状态：固定的一组柔和色（同明度、同色度，不同色相） */
+  --status-wish: oklch(0.60 0.10 250) oklch(0.55 0.09 250)
+  --status-done: oklch(0.60 0.10 160) oklch(0.55 0.09 160)
+  --status-doing: oklch(0.66 0.11 70) oklch(0.60 0.10 70)
+  --status-hold: oklch(0.60 0.09 300) oklch(0.55 0.08 300)
+  --status-dropped: oklch(0.58 0.12 20) oklch(0.55 0.11 20)
+
+  --toc-badge-bg: var(--primary-container) var(--btn-regular-bg)
+  --toc-btn-hover: oklch(0.955 0.015 var(--hue)) oklch(0.245 0.03 var(--hue-night))
+  --toc-btn-active: oklch(0.93 0.02 var(--hue)) oklch(0.275 0.032 var(--hue-night))
   --toc-width: calc((100vw - var(--page-width)) / 2 - 1rem)
-  --toc-item-active: oklch(0.70 0.13 var(--hue)) oklch(0.35 0.07 var(--hue))
+  --toc-item-active: var(--primary-deco) oklch(0.36 0.06 var(--hue))
 })

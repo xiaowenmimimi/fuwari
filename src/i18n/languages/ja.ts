@@ -25,6 +25,10 @@ export const ja: Translation = {
 	[Key.postsCount]: "件の投稿",
 
 	[Key.themeColor]: "テーマカラー",
+	[Key.themeColorRandom]: "ランダム",
+	[Key.themeColorFixed]: "固定",
+	[Key.themeColorAdvanced]: "詳細",
+	[Key.themeColorReset]: "リセット",
 
 	[Key.lightMode]: "ライト",
 	[Key.darkMode]: "ダーク",

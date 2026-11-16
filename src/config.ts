@@ -15,13 +15,16 @@ export const siteConfig: SiteConfig = {
 	lang: "zh_CN", // Language code, e.g. 'en', 'zh_CN', 'ja', etc.
 	themeColor: {
 		// 用户未手动设置主题色时, 网站主题色会在这些预设中随机选择
+		// hue：主色相；accentHue：撞色点缀的辅色相（用于置顶、渐变色条末端、标签 # 等小面积点缀）
+		// 色度（鲜艳程度）由 variables.styl 中的 --chroma 按色相自动调节，无需填写
+		// 不填 accentHue 或手动拖动色相滑块时，辅色默认取主色相 +35°
 		presets: [
-			{ name: "夜蓝", hue: 250 },
-			{ name: "薄荷", hue: 165 },
-			{ name: "樱粉", hue: 345 },
-			{ name: "夕烧", hue: 25 },
-			{ name: "林间", hue: 120 },
-			{ name: "海雾", hue: 200 },
+			{ name: "樱紫", hue: 320, accentHue: 220 }, // 配天青
+			{ name: "樱粉", hue: 355, accentHue: 225 }, // 配天青
+			{ name: "夜蓝", hue: 255, accentHue: 350 }, // 配樱粉
+			{ name: "天青", hue: 225, accentHue: 30 }, // 配暖桃
+			{ name: "薄荷", hue: 170, accentHue: 355 }, // 配樱粉
+			{ name: "暮橙", hue: 45, accentHue: 295 }, // 配薰衣草
 		],
 		fixed: false, // Hide the theme color picker for visitors
 	},
@@ -144,6 +147,6 @@ export const licenseConfig: LicenseConfig = {
 
 export const expressiveCodeConfig: ExpressiveCodeConfig = {
 	// Note: Some styles (such as background color) are being overridden, see the astro.config.mjs file.
-	// Please select a dark theme, as this blog theme currently only supports dark background color
-	theme: "github-dark",
+	theme: "github-dark", // 暗色模式代码主题
+	lightTheme: "github-light", // 亮色模式代码主题
 };

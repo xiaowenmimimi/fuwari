@@ -39,11 +39,11 @@ export function getBangumiStatusText(item: UserSubjectCollection) {
 
 export function getBangumiStatusColor(type: number) {
 	const colorMap = {
-		1: "bg-blue-500",
-		2: "bg-green-500",
-		3: "bg-yellow-500",
-		4: "bg-orange-500",
-		5: "bg-red-500",
+		1: "bg-[var(--status-wish)]",
+		2: "bg-[var(--status-done)]",
+		3: "bg-[var(--status-doing)]",
+		4: "bg-[var(--status-hold)]",
+		5: "bg-[var(--status-dropped)]",
 	} as const;
 
 	return colorMap[type as keyof typeof colorMap] || "bg-gray-500";

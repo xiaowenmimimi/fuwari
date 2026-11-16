@@ -3,154 +3,47 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
 import {
-	emitHueChange,
+	applyTransientHue,
 	getDefaultHue,
 	getHue,
-	getHueCandidates,
-	getThemePresetName,
+	getHueMode,
 	getThemePresets,
+	type HueMode,
+	normalizeHue,
+	pickRandomHue,
 	setHue,
 } from "@utils/setting-utils";
 
-type PanelMode = "random" | "fixed" | "advanced";
-type ThemePreset = {
-	name: string;
-	hue: number;
-};
-
 const advancedStep = 5;
-const hueModeStorageKey = "hue-mode";
+// 滑块上限取 360 - step：360° 与 0° 是同一颜色，归一化后会让滑块跳回起点
+const advancedMax = 360 - advancedStep;
 
-const normalizeHue = (value: number) => {
-	if (!Number.isFinite(value)) return 250;
-	return ((Math.round(value) % 361) + 361) % 361;
-};
-const randomHueCandidates = getHueCandidates().map(normalizeHue);
-const defaultHue = getDefaultHue();
-let hue = normalizeHue(getHue());
-let mode: PanelMode = getInitialMode();
+const presets = getThemePresets();
+const themeColorLabel = i18n(I18nKey.themeColor);
 
-function getInitialMode(): PanelMode {
-	const storedHue = localStorage.getItem("hue");
-	const storedMode = localStorage.getItem(hueModeStorageKey);
+// 面板只持有界面状态；色相与模式的读写、持久化都在 setting-utils 中
+let hue = getHue();
+let mode: HueMode = getHueMode();
 
-	if (!storedHue) {
-		localStorage.removeItem(hueModeStorageKey);
-		return "random";
-	}
+$: canReset = mode !== "random";
 
-	return storedMode === "advanced" ? "advanced" : "fixed";
-}
-
-function setPanelMode(nextMode: PanelMode) {
+/** 固定保存色相 */
+function persistHue(nextMode: Exclude<HueMode, "random">, nextHue: number) {
 	mode = nextMode;
-	if (nextMode === "random") {
-		localStorage.removeItem(hueModeStorageKey);
-		return;
-	}
-	localStorage.setItem(hueModeStorageKey, nextMode);
-}
-
-function dedupePresets(presets: ThemePreset[]) {
-	return presets.reduce<ThemePreset[]>((result, preset) => {
-		if (!result.some((item) => item.hue === preset.hue)) {
-			result.push(preset);
-		}
-		return result;
-	}, []);
-}
-
-const configuredPresets = dedupePresets(
-	getThemePresets().map((preset) => ({
-		name: preset.name,
-		hue: normalizeHue(preset.hue),
-	})),
-);
-const fallbackPresets = dedupePresets(
-	randomHueCandidates.map((value) => ({
-		name: getThemePresetName(value),
-		hue: normalizeHue(value),
-	})),
-);
-const palettePresets =
-	configuredPresets.length > 0 ? configuredPresets : fallbackPresets;
-
-$: canReset = mode !== "random" || hue !== normalizeHue(defaultHue);
-
-function getThemeLabel(value: number) {
-	const normalized = normalizeHue(value);
-	return (
-		palettePresets.find((preset) => preset.hue === normalized)?.name ||
-		getThemePresetName(normalized)
-	);
-}
-
-function applyTransientHue(nextHue: number) {
 	hue = normalizeHue(nextHue);
-	document.documentElement.dataset.randomHue = String(hue);
-	document.documentElement.style.setProperty("--hue", String(hue));
-	emitHueChange(hue);
+	setHue(hue, nextMode);
 }
 
-function pickRandomHue() {
-	const candidates =
-		randomHueCandidates.length > 0
-			? randomHueCandidates
-			: [normalizeHue(defaultHue)];
-	const nextCandidates =
-		candidates.length > 1
-			? candidates.filter((candidate) => candidate !== normalizeHue(hue))
-			: candidates;
-	const pool = nextCandidates.length > 0 ? nextCandidates : candidates;
-	return (
-		pool[Math.floor(Math.random() * pool.length)] ?? normalizeHue(defaultHue)
-	);
-}
-
-function useRandomHue() {
-	localStorage.removeItem("hue");
-	setPanelMode("random");
-	applyTransientHue(pickRandomHue());
-}
-
-function fixCurrentHue() {
-	setPanelMode("fixed");
-	hue = normalizeHue(hue);
-	setHue(hue);
-}
-
-function selectPreset(nextHue: number) {
-	setPanelMode("fixed");
+/** 回到随机模式，本次页面内临时使用给定色相 */
+function useTransientHue(nextHue: number) {
+	mode = "random";
 	hue = normalizeHue(nextHue);
-	setHue(hue);
-}
-
-function showAdvanced() {
-	setPanelMode("advanced");
-	hue = normalizeHue(hue);
-	setHue(hue);
-}
-
-function setAdvancedHue(nextHue: number) {
-	setPanelMode("advanced");
-	hue = normalizeHue(nextHue);
-	setHue(hue);
-}
-
-function adjustAdvancedHue(delta: number) {
-	const nextHue = ((Math.round(hue + delta) % 360) + 360) % 360;
-	setAdvancedHue(nextHue);
+	applyTransientHue(hue);
 }
 
 function updateAdvancedHue(event: Event) {
 	const input = event.currentTarget as HTMLInputElement;
-	setAdvancedHue(Number(input.value));
-}
-
-function resetHue() {
-	localStorage.removeItem("hue");
-	setPanelMode("random");
-	applyTransientHue(normalizeHue(defaultHue));
+	persistHue("advanced", Number(input.value));
 }
 </script>
 
@@ -159,16 +52,16 @@ function resetHue() {
 	class="float-panel nav-float-glass nav-float-glass--theme float-panel-closed absolute right-4 px-4 py-4 transition-all"
 >
 	<div class="theme-panel-head">
-		<div class="theme-panel-copy">
-			<div class="theme-panel-title">颜色主题</div>
-		</div>
+		<div class="theme-panel-title">{themeColorLabel}</div>
 		<div class="theme-panel-actions">
-			<div id="hueValue" class="hue-badge">Hue {hue}</div>
+			<div class="hue-badge">Hue {hue}</div>
+			<!-- 重置：清除保存的色相，回到随机模式并临时显示站点默认色相（config.ts 第一个预设） -->
 			<button
-				aria-label="Reset to Default"
+				aria-label={i18n(I18nKey.themeColorReset)}
+				title={i18n(I18nKey.themeColorReset)}
 				class="reset-button"
 				class:is-hidden={!canReset}
-				on:click={resetHue}
+				on:click={() => useTransientHue(getDefaultHue())}
 				type="button"
 			>
 				<Icon icon="fa6-solid:arrow-rotate-left" class="text-[0.75rem]" />
@@ -176,41 +69,42 @@ function resetHue() {
 		</div>
 	</div>
 
-	<div class="mode-tabs" role="group" aria-label="Theme color mode">
+	<div class="mode-tabs" role="group" aria-label={themeColorLabel}>
 		<button
 			type="button"
 			class:active={mode === "random"}
 			aria-pressed={mode === "random"}
-			on:click={useRandomHue}
+			on:click={() => useTransientHue(pickRandomHue(hue))}
 		>
-			随机
+			{i18n(I18nKey.themeColorRandom)}
 		</button>
 		<button
 			type="button"
 			class:active={mode === "fixed"}
 			aria-pressed={mode === "fixed"}
-			on:click={fixCurrentHue}
+			on:click={() => persistHue("fixed", hue)}
 		>
-			固定
+			{i18n(I18nKey.themeColorFixed)}
 		</button>
 		<button
 			type="button"
 			class:active={mode === "advanced"}
 			aria-pressed={mode === "advanced"}
-			on:click={showAdvanced}
+			on:click={() => persistHue("advanced", hue)}
 		>
-			高级
+			{i18n(I18nKey.themeColorAdvanced)}
 		</button>
 	</div>
 
-	<div class="theme-palette" aria-label="Theme color presets">
-		{#each palettePresets as preset}
+	<div class="theme-palette">
+		{#each presets as preset (preset.hue)}
 			<button
 				type="button"
-				class="theme-preset"
-				class:active={preset.hue === normalizeHue(hue)}
+				class="theme-preset tone"
+				class:active={preset.hue === hue}
+				aria-pressed={preset.hue === hue}
 				style={`--tone-hue: ${preset.hue}`}
-				on:click={() => selectPreset(preset.hue)}
+				on:click={() => persistHue("fixed", preset.hue)}
 				aria-label={`${preset.name} Hue ${preset.hue}`}
 			>
 				<span>{preset.name}</span>
@@ -221,11 +115,11 @@ function resetHue() {
 
 	{#if mode === "advanced"}
 		<div class="advanced-panel">
-			<div class="advanced-control" style={`--tone-hue: ${hue}`}>
+			<div class="advanced-control tone" style={`--tone-hue: ${hue}`}>
 				<button
 					aria-label={`Hue -${advancedStep}`}
 					class="advanced-step-button"
-					on:click={() => adjustAdvancedHue(-advancedStep)}
+					on:click={() => persistHue("advanced", hue - advancedStep)}
 					type="button"
 				>
 					-{advancedStep}
@@ -237,7 +131,7 @@ function resetHue() {
 				<button
 					aria-label={`Hue +${advancedStep}`}
 					class="advanced-step-button"
-					on:click={() => adjustAdvancedHue(advancedStep)}
+					on:click={() => persistHue("advanced", hue + advancedStep)}
 					type="button"
 				>
 					+{advancedStep}
@@ -245,13 +139,12 @@ function resetHue() {
 			</div>
 			<div class="slider-shell">
 				<input
-					aria-label={i18n(I18nKey.themeColor)}
+					aria-label={themeColorLabel}
 					type="range"
 					min="0"
-					max="360"
+					max={advancedMax}
 					value={hue}
 					class="slider"
-					id="colorSlider"
 					step={advancedStep}
 					on:input={updateAdvancedHue}
 				/>
@@ -262,20 +155,48 @@ function resetHue() {
 
 
 <style>
+	/*
+	 * 面板内的局部变量：玻璃面板上的半透明填充/描边没有对应的全局 token，
+	 * 亮暗差异统一收在这里，下面的规则不再各写一份 .dark 分支。
+	 * 文字颜色直接使用 variables.styl 中的全局 token。
+	 */
 	#display-setting {
+		--panel-fill: rgba(255, 255, 255, 0.58);
+		--panel-stroke: rgba(255, 255, 255, 0.7);
+		/* 主色浅底的混入比例 */
+		--primary-tint: 9%;
+		/* 色块角落光晕的强度系数 */
+		--glow-strength: 1;
 		width: min(21rem, calc(100vw - 2rem));
 		overflow: hidden;
+	}
+
+	:global(.dark) #display-setting {
+		--panel-fill: rgba(255, 255, 255, 0.05);
+		--panel-stroke: rgba(255, 255, 255, 0.08);
+		--primary-tint: 12%;
+		--glow-strength: 0.82;
+	}
+
+	/* 由 --tone-hue 派生的展示色；色度曲线与 variables.styl 的 --chroma 一致 */
+	.tone {
+		--tone-chroma: calc(0.09 + 0.02 * cos((var(--tone-hue) - 340) * 1deg));
+		--tone-color: oklch(0.66 calc(var(--tone-chroma) * 1.3) var(--tone-hue));
+		--tone-glow: 42%;
+		background:
+			radial-gradient(
+				circle at 100% 0,
+				color-mix(in srgb, var(--tone-color) calc(var(--tone-glow) * var(--glow-strength)), transparent),
+				transparent 66%
+			),
+			var(--panel-fill);
+		border: 1px solid color-mix(in srgb, var(--tone-color) 18%, var(--panel-stroke));
 	}
 
 	.theme-panel-head,
 	.theme-panel-actions {
 		display: flex;
 		align-items: center;
-	}
-
-	.theme-panel-copy {
-		min-width: 0;
-		flex: 1;
 	}
 
 	.theme-panel-head {
@@ -289,14 +210,12 @@ function resetHue() {
 	}
 
 	.theme-panel-title {
-		color: rgba(23, 23, 23, 0.92);
+		min-width: 0;
+		flex: 1;
+		color: var(--text-strong);
 		font-size: 1rem;
 		font-weight: 800;
 		line-height: 1.2;
-	}
-
-	:global(.dark) .theme-panel-title {
-		color: rgba(255, 255, 255, 0.9);
 	}
 
 	.hue-badge,
@@ -304,16 +223,10 @@ function resetHue() {
 		min-height: 1.9rem;
 		border-radius: 999px;
 		border: 1px solid color-mix(in srgb, var(--primary) 18%, transparent);
-		background: color-mix(in srgb, var(--primary) 9%, transparent);
-		color: color-mix(in srgb, var(--primary) 84%, #172033);
+		background: color-mix(in srgb, var(--primary) var(--primary-tint), transparent);
+		color: var(--primary);
 		font-size: 0.72rem;
 		font-weight: 800;
-	}
-
-	:global(.dark) .hue-badge,
-	:global(.dark) .reset-button {
-		color: color-mix(in srgb, var(--primary) 82%, white);
-		background: color-mix(in srgb, var(--primary) 12%, transparent);
 	}
 
 	.hue-badge {
@@ -335,7 +248,7 @@ function resetHue() {
 	}
 
 	.reset-button:hover {
-		background: color-mix(in srgb, var(--primary) 15%, transparent);
+		background: color-mix(in srgb, var(--primary) calc(var(--primary-tint) + 6%), transparent);
 	}
 
 	.reset-button:active {
@@ -353,20 +266,15 @@ function resetHue() {
 		margin-bottom: 0.65rem;
 		padding: 0.3rem;
 		border-radius: 0.95rem;
-		background: rgba(255, 255, 255, 0.58);
-		border: 1px solid rgba(255, 255, 255, 0.66);
-	}
-
-	:global(.dark) .mode-tabs {
-		background: rgba(255, 255, 255, 0.05);
-		border-color: rgba(255, 255, 255, 0.08);
+		background: var(--panel-fill);
+		border: 1px solid var(--panel-stroke);
 	}
 
 	.mode-tabs button {
 		flex: 1;
 		height: 1.9rem;
 		border-radius: 0.7rem;
-		color: rgba(23, 23, 23, 0.58);
+		color: var(--text-muted);
 		font-size: 0.75rem;
 		font-weight: 800;
 		transition:
@@ -376,13 +284,9 @@ function resetHue() {
 			box-shadow 180ms ease;
 	}
 
-	:global(.dark) .mode-tabs button {
-		color: rgba(255, 255, 255, 0.58);
-	}
-
 	.mode-tabs button.active {
-		color: white;
-		background: color-mix(in srgb, var(--primary) 82%, #172033);
+		color: var(--on-primary);
+		background: var(--primary);
 		box-shadow: 0 8px 20px color-mix(in srgb, var(--primary) 18%, transparent);
 	}
 
@@ -399,16 +303,11 @@ function resetHue() {
 	}
 
 	.theme-preset {
-		--tone-color: oklch(0.7 0.14 var(--tone-hue));
 		min-height: 4rem;
 		padding: 0.55rem;
 		text-align: left;
 		border-radius: 1rem;
-		background:
-			radial-gradient(circle at 100% 0, color-mix(in srgb, var(--tone-color) 42%, transparent), transparent 66%),
-			rgba(255, 255, 255, 0.58);
-		border: 1px solid color-mix(in srgb, var(--tone-color) 20%, rgba(255, 255, 255, 0.74));
-		color: rgba(23, 23, 23, 0.72);
+		color: var(--text-body);
 		transition:
 			background 180ms ease,
 			color 180ms ease,
@@ -417,19 +316,11 @@ function resetHue() {
 			box-shadow 180ms ease;
 	}
 
-	:global(.dark) .theme-preset {
-		background:
-			radial-gradient(circle at 100% 0, color-mix(in srgb, var(--tone-color) 34%, transparent), transparent 66%),
-			rgba(255, 255, 255, 0.04);
-		border-color: color-mix(in srgb, var(--tone-color) 18%, rgba(255, 255, 255, 0.08));
-		color: rgba(255, 255, 255, 0.72);
-	}
-
 	.theme-preset.active {
 		color: white;
 		background:
 			radial-gradient(circle at 100% 0, color-mix(in srgb, var(--tone-color) 50%, transparent), transparent 64%),
-			color-mix(in srgb, var(--tone-color) 76%, #202a3a);
+			color-mix(in oklab, var(--tone-color) 76%, oklch(0.28 0.04 var(--tone-hue)));
 		box-shadow: 0 10px 24px color-mix(in srgb, var(--tone-color) 20%, transparent);
 	}
 
@@ -459,24 +350,13 @@ function resetHue() {
 	}
 
 	.advanced-control {
-		--tone-color: oklch(0.7 0.14 var(--tone-hue));
+		--tone-glow: 28%;
 		display: grid;
 		grid-template-columns: 3rem minmax(0, 1fr) 3rem;
 		align-items: center;
 		gap: 0.42rem;
 		padding: 0.42rem;
 		border-radius: 0.95rem;
-		background:
-			radial-gradient(circle at 100% 0, color-mix(in srgb, var(--tone-color) 28%, transparent), transparent 66%),
-			rgba(255, 255, 255, 0.58);
-		border: 1px solid color-mix(in srgb, var(--tone-color) 18%, rgba(255, 255, 255, 0.72));
-	}
-
-	:global(.dark) .advanced-control {
-		background:
-			radial-gradient(circle at 100% 0, color-mix(in srgb, var(--tone-color) 24%, transparent), transparent 66%),
-			rgba(255, 255, 255, 0.04);
-		border-color: color-mix(in srgb, var(--tone-color) 18%, rgba(255, 255, 255, 0.08));
 	}
 
 	.advanced-step-button,
@@ -493,9 +373,9 @@ function resetHue() {
 		align-items: center;
 		justify-content: center;
 		padding: 0;
-		color: color-mix(in srgb, var(--primary) 78%, #172033);
-		background: color-mix(in srgb, var(--primary) 10%, rgba(255, 255, 255, 0.76));
-		border: 1px solid color-mix(in srgb, var(--primary) 14%, transparent);
+		color: var(--primary);
+		background: color-mix(in srgb, var(--primary) var(--primary-tint), var(--panel-fill));
+		border: 1px solid color-mix(in srgb, var(--primary) calc(var(--primary-tint) + 6%), transparent);
 		transition:
 			background 180ms ease,
 			color 180ms ease,
@@ -503,13 +383,7 @@ function resetHue() {
 	}
 
 	.advanced-step-button:hover {
-		background: color-mix(in srgb, var(--primary) 16%, rgba(255, 255, 255, 0.78));
-	}
-
-	:global(.dark) .advanced-step-button {
-		color: color-mix(in srgb, var(--primary) 84%, white);
-		background: color-mix(in srgb, var(--primary) 12%, rgba(255, 255, 255, 0.06));
-		border-color: color-mix(in srgb, var(--primary) 18%, transparent);
+		background: color-mix(in srgb, var(--primary) calc(var(--primary-tint) + 6%), var(--panel-fill));
 	}
 
 	.advanced-readout {
@@ -517,15 +391,9 @@ function resetHue() {
 		align-items: center;
 		justify-content: center;
 		gap: 0.32rem;
-		color: rgba(23, 23, 23, 0.76);
-		background: rgba(255, 255, 255, 0.62);
-		border: 1px solid rgba(255, 255, 255, 0.72);
-	}
-
-	:global(.dark) .advanced-readout {
-		color: rgba(255, 255, 255, 0.82);
-		background: rgba(255, 255, 255, 0.06);
-		border-color: rgba(255, 255, 255, 0.08);
+		color: var(--text-body);
+		background: var(--panel-fill);
+		border: 1px solid var(--panel-stroke);
 	}
 
 	.advanced-readout span,

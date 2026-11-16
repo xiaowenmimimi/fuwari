@@ -2,7 +2,12 @@ import "overlayscrollbars/overlayscrollbars.css";
 import { OverlayScrollbars } from "overlayscrollbars";
 import { BANNER_HEIGHT, BANNER_HEIGHT_EXTEND } from "../constants/constants";
 import { isMomentDetailPagePath } from "../utils/moment-route-utils";
-import { getHue, getStoredTheme, setTheme } from "../utils/setting-utils";
+import {
+	applyHueToDocument,
+	getHue,
+	getStoredTheme,
+	setTheme,
+} from "../utils/setting-utils";
 
 type SwupVisit = {
 	to: { url: string };
@@ -106,7 +111,7 @@ function loadTheme() {
 }
 
 function loadHue() {
-	document.documentElement.style.setProperty("--hue", String(getHue()));
+	applyHueToDocument(getHue());
 }
 
 function initCustomScrollbar() {

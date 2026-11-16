@@ -25,6 +25,10 @@ export const id: Translation = {
 	[Key.postsCount]: "postingan",
 
 	[Key.themeColor]: "Warna Tema",
+	[Key.themeColorRandom]: "Acak",
+	[Key.themeColorFixed]: "Tetap",
+	[Key.themeColorAdvanced]: "Lanjutan",
+	[Key.themeColorReset]: "Atur ulang",
 
 	[Key.lightMode]: "Terang",
 	[Key.darkMode]: "Gelap",

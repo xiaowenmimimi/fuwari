@@ -39,7 +39,7 @@ const pageNumbers = generateBangumiPageNumbers(currentPage, totalPages);
       <!-- 移动端页码信息 -->
       <div class="flex items-center space-x-1">
         <span class="text-sm text-gray-600 dark:text-gray-400">第</span>
-        <span class="mobile-current-page px-2 py-1 text-sm font-medium bg-blue-500 text-white rounded">{currentPage}</span>
+        <span class="mobile-current-page px-2 py-1 text-sm font-medium bg-[var(--primary)] text-[var(--on-primary)] rounded">{currentPage}</span>
         <span class="text-sm text-gray-600 dark:text-gray-400">页，共</span>
         <span class="mobile-total-pages text-sm font-medium text-gray-700 dark:text-gray-300">{totalPages}</span>
         <span class="text-sm text-gray-600 dark:text-gray-400">页</span>
@@ -80,7 +80,7 @@ const pageNumbers = generateBangumiPageNumbers(currentPage, totalPages);
               class:list={[
                 "px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200",
                 {
-                  "bg-blue-500 text-white shadow-md": pageItem === currentPage,
+                  "bg-[var(--primary)] text-[var(--on-primary)] shadow-md": pageItem === currentPage,
                   "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600": pageItem !== currentPage
                 }
               ]}

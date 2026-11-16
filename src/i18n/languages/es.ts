@@ -25,6 +25,10 @@ export const es: Translation = {
 	[Key.postsCount]: "publicaciones",
 
 	[Key.themeColor]: "Color del tema",
+	[Key.themeColorRandom]: "Aleatorio",
+	[Key.themeColorFixed]: "Fijo",
+	[Key.themeColorAdvanced]: "Avanzado",
+	[Key.themeColorReset]: "Restablecer",
 
 	[Key.lightMode]: "Claro",
 	[Key.darkMode]: "Oscuro",

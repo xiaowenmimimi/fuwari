@@ -20,7 +20,7 @@ const { filters, activeFilter, sectionId } = Astro.props;
       class:list={[
         "px-3 py-1 rounded-full text-xs font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]/30 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-gray-900",
         {
-          "bg-[var(--primary)] text-white shadow-md": filter.value === activeFilter,
+          "bg-[var(--primary)] text-[var(--on-primary)] shadow-md": filter.value === activeFilter,
           "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600": filter.value !== activeFilter
         }
       ]}

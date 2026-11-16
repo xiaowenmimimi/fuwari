@@ -5,6 +5,9 @@ export const LIGHT_MODE = "light",
 	AUTO_MODE = "auto";
 export const DEFAULT_THEME = AUTO_MODE;
 
+// 主题色相兜底值：config.ts 没有配置任何预设时使用
+export const FALLBACK_HUE = 250;
+
 // Banner height unit: vh
 export const BANNER_HEIGHT = 35;
 export const BANNER_HEIGHT_EXTEND = 65;

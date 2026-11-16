@@ -25,6 +25,10 @@ export const vi: Translation = {
 	[Key.postsCount]: "bài viết",
 
 	[Key.themeColor]: "Màu giao diện",
+	[Key.themeColorRandom]: "Ngẫu nhiên",
+	[Key.themeColorFixed]: "Cố định",
+	[Key.themeColorAdvanced]: "Nâng cao",
+	[Key.themeColorReset]: "Đặt lại",
 
 	[Key.lightMode]: "Sáng",
 	[Key.darkMode]: "Tối",

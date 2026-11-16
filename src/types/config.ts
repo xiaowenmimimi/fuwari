@@ -45,6 +45,8 @@ export type SiteConfig = {
 export type ThemeColorPreset = {
 	name: string;
 	hue: number;
+	/** 撞色点缀的辅色相；不填时取主色相 +35° */
+	accentHue?: number;
 };
 
 export type NonEmptyStringArray = [string, ...string[]];
@@ -122,6 +124,7 @@ export type BlogPostData = {
 
 export type ExpressiveCodeConfig = {
 	theme: string;
+	lightTheme?: string;
 };
 
 export type WalineConfig = {

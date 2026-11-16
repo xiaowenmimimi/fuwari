@@ -25,6 +25,10 @@ export const th: Translation = {
 	[Key.postsCount]: "โพสต์",
 
 	[Key.themeColor]: "สีของธีม",
+	[Key.themeColorRandom]: "สุ่ม",
+	[Key.themeColorFixed]: "คงที่",
+	[Key.themeColorAdvanced]: "ขั้นสูง",
+	[Key.themeColorReset]: "รีเซ็ต",
 
 	[Key.lightMode]: "สว่าง",
 	[Key.darkMode]: "มืด",

@@ -48,34 +48,34 @@
 	font-size: 0.8rem;
 	font-weight: 600;
 	line-height: 1;
-	color: oklch(0.85 0.08 var(--hue));
-	background: oklch(0.30 0.02 var(--hue));
-	box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+	color: var(--codeblock-btn-color);
+	background: var(--codeblock-btn-bg);
+	box-shadow: 0 6px 18px color-mix(in oklab, var(--codeblock-btn-shadow) 22%, transparent);
 	cursor: pointer;
 	pointer-events: auto;
 	transition: background 0.15s ease-out;
 }
 
 .expressive-code .frame .code-collapse-btn:hover {
-	background: oklch(0.35 0.03 var(--hue));
+	background: var(--codeblock-btn-bg-hover);
 }
 
 .expressive-code .frame .code-collapse-btn:active {
-	background: oklch(0.40 0.03 var(--hue));
+	background: var(--codeblock-btn-bg-active);
 }
 
 .expressive-code .frame.code-collapsible:not(.is-collapsed) .code-collapse-btn {
 	width: 100%;
 	height: 2.25rem;
 	border-radius: 0 0 0.75rem 0.75rem;
-	background: oklch(0.22 0.02 var(--hue));
+	background: var(--codeblock-topbar-bg);
 	box-shadow: none;
 }
 
 .expressive-code
 	.frame.code-collapsible:not(.is-collapsed)
 	.code-collapse-btn:hover {
-	background: oklch(0.26 0.025 var(--hue));
+	background: var(--codeblock-btn-bg);
 }
 
 .expressive-code .frame .code-collapse-icon {

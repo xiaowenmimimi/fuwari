@@ -1,5 +1,33 @@
 @import "./main.css";
 
+/* 让 @tailwindcss/typography 的正文配色使用主题 token（token 本身已区分亮/暗） */
+.custom-md.prose {
+    --tw-prose-body: var(--text-body);
+    --tw-prose-headings: var(--text-strong);
+    --tw-prose-lead: var(--text-body);
+    --tw-prose-bold: var(--text-strong);
+    --tw-prose-counters: var(--text-muted);
+    --tw-prose-bullets: var(--primary-deco);
+    --tw-prose-hr: var(--line-divider);
+    --tw-prose-quotes: var(--text-body);
+    --tw-prose-quote-borders: var(--line-color);
+    --tw-prose-captions: var(--text-muted);
+    --tw-prose-th-borders: var(--line-color);
+    --tw-prose-td-borders: var(--line-divider);
+    --tw-prose-invert-body: var(--text-body);
+    --tw-prose-invert-headings: var(--text-strong);
+    --tw-prose-invert-lead: var(--text-body);
+    --tw-prose-invert-bold: var(--text-strong);
+    --tw-prose-invert-counters: var(--text-muted);
+    --tw-prose-invert-bullets: var(--primary-deco);
+    --tw-prose-invert-hr: var(--line-divider);
+    --tw-prose-invert-quotes: var(--text-body);
+    --tw-prose-invert-quote-borders: var(--line-color);
+    --tw-prose-invert-captions: var(--text-muted);
+    --tw-prose-invert-th-borders: var(--line-color);
+    --tw-prose-invert-td-borders: var(--line-divider);
+}
+
 .custom-md {
     h1 {
         @apply text-3xl;
@@ -66,23 +94,23 @@
 
     .copy-btn {
         all: initial;
-        @apply btn-regular-dark opacity-0 shadow-lg shadow-black/50 absolute active:scale-90 h-8 w-8 top-3 right-3 text-sm rounded-lg transition-all ease-in-out z-20 cursor-pointer;
+        @apply btn-regular-dark opacity-0 shadow-lg shadow-black/10 dark:shadow-black/50 absolute active:scale-90 h-8 w-8 top-3 right-3 text-sm rounded-lg transition-all ease-in-out z-20 cursor-pointer;
     }
     .frame:hover .copy-btn {
         opacity: 1;
     }
 
     .copy-btn-icon {
-        @apply absolute top-1/2 left-1/2 transition -translate-x-1/2 -translate-y-1/2 w-4 h-4 fill-white pointer-events-none;
+        @apply absolute top-1/2 left-1/2 transition -translate-x-1/2 -translate-y-1/2 w-4 h-4 fill-[var(--codeblock-btn-color)] pointer-events-none;
     }
     .copy-btn .copy-icon {
-        @apply opacity-100 fill-white dark:fill-white/75;
+        @apply opacity-100 fill-[var(--codeblock-btn-color)];
     }
     .copy-btn.success .copy-icon {
-        @apply opacity-0 fill-[var(--deep-text)]
+        @apply opacity-0
     }
     .copy-btn .success-icon {
-        @apply opacity-0 fill-white;
+        @apply opacity-0 fill-[var(--on-primary)];
     }
     .copy-btn.success .success-icon {
         @apply opacity-100
@@ -130,7 +158,7 @@
 
     ul, ol {
         li::marker {
-            @apply text-[var(--primary)];
+            @apply text-[var(--primary-deco)];
         }
     }
 

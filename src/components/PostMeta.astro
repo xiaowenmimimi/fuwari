@@ -46,10 +46,11 @@ const resolvedPageviewPath = pageviewPath ?? Astro.url.pathname;
     <div class="flex items-center">
 		{pinned && (
 			<>
-				<div class="meta-icon">
+				<!-- 置顶使用撞色辅色点缀 -->
+				<div class="meta-icon !text-[var(--tertiary)]">
 					<Icon name="material-symbols:keep" class="text-xl"></Icon>
 				</div>
-				<span class="text-50 text-sm font-medium mr-4">置顶</span>
+				<span class="text-[var(--tertiary)] text-sm font-medium mr-4">置顶</span>
 			</>
 		)}
         <div class="meta-icon"
@@ -96,7 +97,7 @@ const resolvedPageviewPath = pageviewPath ?? Astro.url.pathname;
 
     <!-- tags -->
     <div class:list={["items-center", {"flex": !hideTagsForMobile, "hidden md:flex": hideTagsForMobile}]}>
-        <div class="meta-icon"
+        <div class="meta-icon !text-[var(--tertiary)]"
         >
             <Icon name="material-symbols:tag-rounded" class="text-xl"></Icon>
         </div>

@@ -25,6 +25,10 @@ export const tr: Translation = {
 	[Key.postsCount]: "gönderiler",
 
 	[Key.themeColor]: "Tema Rengi",
+	[Key.themeColorRandom]: "Rastgele",
+	[Key.themeColorFixed]: "Sabit",
+	[Key.themeColorAdvanced]: "Gelişmiş",
+	[Key.themeColorReset]: "Sıfırla",
 
 	[Key.lightMode]: "Aydınlık",
 	[Key.darkMode]: "Koyu",

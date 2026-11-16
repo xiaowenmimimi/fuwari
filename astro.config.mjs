@@ -60,7 +60,14 @@ export default defineConfig({
 			},
 		}),
 		expressiveCode({
-			themes: [expressiveCodeConfig.theme, expressiveCodeConfig.theme],
+			// 亮色模式用浅色主题，暗色模式（html.dark）用深色主题
+			themes: [
+				expressiveCodeConfig.lightTheme ?? expressiveCodeConfig.theme,
+				expressiveCodeConfig.theme,
+			],
+			useDarkModeMediaQuery: false,
+			themeCssSelector: (theme) =>
+				theme.type === "dark" ? ".dark" : ":root:not(.dark)",
 			plugins: [
 				pluginCollapsibleSections(),
 				pluginLineNumbers(),

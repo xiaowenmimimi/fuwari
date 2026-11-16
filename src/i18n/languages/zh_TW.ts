@@ -25,6 +25,10 @@ export const zh_TW: Translation = {
 	[Key.postsCount]: "篇文章",
 
 	[Key.themeColor]: "主題色",
+	[Key.themeColorRandom]: "隨機",
+	[Key.themeColorFixed]: "固定",
+	[Key.themeColorAdvanced]: "進階",
+	[Key.themeColorReset]: "恢復預設",
 
 	[Key.lightMode]: "亮色",
 	[Key.darkMode]: "暗色",
