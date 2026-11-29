@@ -13,6 +13,8 @@ declare global {
 			}>;
 		};
 		ensurePagefindLoaded?: () => Promise<unknown>;
+		// 外链确认弹窗是否已初始化，防止 swup 重新执行脚本时重复绑定事件
+		__externalLinkModalInit?: boolean;
 	}
 }
 
