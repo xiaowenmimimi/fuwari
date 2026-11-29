@@ -128,15 +128,22 @@ document.addEventListener('astro:after-swap', () => {
 
 <script is:inline>
 
-function setTransparentNav() {
-    const navbar = document.getElementById('navbar');
-	const isTop = document.body.scrollTop === 0 && document.documentElement.scrollTop === 0;
-	navbar.classList.toggle('navbar-glass', !isTop);
-}
+(function () {
+    // swup 每次切页都会重新执行内联脚本，加守卫避免重复绑定 scroll / astro:after-swap 监听
+    if (window.__transparentNavInit) return;
+    window.__transparentNavInit = true;
 
-document.addEventListener('scroll', setTransparentNav);
-document.addEventListener('astro:after-swap', setTransparentNav); // Ensure state is correct after navigation
-setTransparentNav(); // Initial check
+    function setTransparentNav() {
+        const navbar = document.getElementById('navbar');
+        if (!navbar) return;
+        const isTop = document.body.scrollTop === 0 && document.documentElement.scrollTop === 0;
+        navbar.classList.toggle('navbar-glass', !isTop);
+    }
+
+    document.addEventListener('scroll', setTransparentNav);
+    document.addEventListener('astro:after-swap', setTransparentNav); // Ensure state is correct after navigation
+    setTransparentNav(); // Initial check
+})();
 
 </script>
 

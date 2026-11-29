@@ -88,6 +88,9 @@ const totalPageviewsText = "-";
 		el.textContent = formatUptime(Date.now() - siteStartMs);
 	}
 
+	// 每次执行都立即刷新一次显示；定时器只创建一次，避免 swup 切页重新执行脚本时不断叠加
 	renderUptime();
-	setInterval(renderUptime, 60 * 1000);
+	if (!window.__siteUptimeTimer) {
+		window.__siteUptimeTimer = setInterval(renderUptime, 60 * 1000);
+	}
 </script>

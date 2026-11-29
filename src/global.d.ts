@@ -15,6 +15,10 @@ declare global {
 		ensurePagefindLoaded?: () => Promise<unknown>;
 		// 外链确认弹窗是否已初始化，防止 swup 重新执行脚本时重复绑定事件
 		__externalLinkModalInit?: boolean;
+		// 以下标记同理：Markdown 复制按钮、导航栏透明效果、站点运行天数定时器
+		__markdownCopyInit?: boolean;
+		__transparentNavInit?: boolean;
+		__siteUptimeTimer?: number;
 	}
 }
 

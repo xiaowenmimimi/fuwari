@@ -16,6 +16,9 @@ const className = Astro.props.class;
 </div>
 
 <script>
+// 这段脚本会被内联，swup 每次切页都会重新执行；加守卫保证复制按钮的点击监听只绑定一次
+if (!window.__markdownCopyInit) {
+window.__markdownCopyInit = true;
 document.addEventListener("click", function (e: MouseEvent) {
     const target = e.target as Element | null;
     if (target && target.classList.contains("copy-btn")) {
@@ -42,4 +45,5 @@ document.addEventListener("click", function (e: MouseEvent) {
         target.setAttribute("data-timeout-id", newTimeoutId.toString());
     }
 });
+}
 </script>
