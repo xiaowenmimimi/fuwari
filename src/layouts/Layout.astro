@@ -162,7 +162,9 @@ const bannerOffset =
 					}
 			}
 
-			// 主题色相：已保存的色相优先，否则从预设中随机挑一个（避开上一次随机到的）。
+			// 主题色相：已保存的色相优先，否则沿用本次页面加载已确定的随机色相，都没有才从预设中随机挑一个（避开上一次随机到的）。
+			// swup 切页时会重新执行这段脚本，而 <html> 元素不会被替换，所以随机色相只在完整加载（首次打开/刷新）时挑选，
+			// 切页时沿用 data-random-hue，避免每次切页都整页换色重绘（也会保留 applyTransientHue 在本次页面内临时选定的色相）。
 			// 内联脚本无法 import，这里与 src/utils/setting-utils.ts 的存储约定和解析逻辑保持一致，修改时需同步
 			const parseHue = (raw) => {
 				if (raw === null || raw === undefined || String(raw).trim() === '') return undefined;
@@ -173,6 +175,9 @@ const bannerOffset =
 				.map((preset) => ({ hue: parseHue(preset.hue), accentHue: parseHue(preset.accentHue) }))
 				.filter((preset) => preset.hue !== undefined);
 			let hue = parseHue(localStorage.getItem('hue'));
+			if (hue === undefined) {
+				hue = parseHue(document.documentElement.dataset.randomHue);
+			}
 			if (hue === undefined) {
 				const lastRandomHue = parseHue(sessionStorage.getItem('lastRandomHue'));
 				const candidates = presets.map((preset) => preset.hue);
