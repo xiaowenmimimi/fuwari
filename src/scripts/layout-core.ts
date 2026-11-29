@@ -10,7 +10,7 @@ import {
 } from "../utils/setting-utils";
 
 type SwupVisit = {
-	to: { url: string };
+	to: { url: string; hash?: string };
 	scroll?: { reset?: boolean };
 	history?: { popstate?: boolean };
 };
@@ -366,15 +366,22 @@ function bindSwupHooks() {
 		initCustomScrollbar();
 	});
 
-	swup.hooks.on("visit:start", (visit: SwupVisit) => {
-		nextUmamiUrl = visit.to.url;
+	// 会引起布局变化的操作（滚回顶部、切换 body 类触发 banner/top-row 尺寸过渡、显示占位元素）。
+	// 原先统一在 visit:start 执行，body 上的 OverlayScrollbars 会在淡出动画期间反复强制重算样式和布局，造成卡顿。
+	// 现在默认推迟到 content:replace 的 before 钩子：有动画时它在淡出结束、旧内容已透明后触发，
+	// 无动画（如浏览器前进/后退）时也会触发。
+	// 例外：目标地址带锚点（#hash）时仍在 visit:start 执行，让 top-row 等尺寸过渡在替换内容、滚动到锚点之前完成，
+	// 否则锚点定位会因为布局还在变化而偏移。
+	const layoutAppliedVisits = new WeakSet<SwupVisit>();
+
+	const applyVisitLayout = (visit: SwupVisit) => {
+		if (layoutAppliedVisits.has(visit)) return;
+		layoutAppliedVisits.add(visit);
+
 		const shouldUseHomePaginationScroll =
 			pendingHomePaginationScroll &&
 			isHomeListPagePath(visit.to.url) &&
 			!visit.history?.popstate;
-		if (pendingHomePaginationScroll && !isHomeListPagePath(visit.to.url)) {
-			pendingHomePaginationScroll = false;
-		}
 		if (
 			visit.scroll?.reset !== false &&
 			!visit.history?.popstate &&
@@ -402,10 +409,24 @@ function bindSwupHooks() {
 
 		const heightExtend = document.getElementById("page-height-extend");
 		heightExtend?.classList.remove("hidden");
+	};
+
+	swup.hooks.on("visit:start", (visit: SwupVisit) => {
+		nextUmamiUrl = visit.to.url;
+		if (pendingHomePaginationScroll && !isHomeListPagePath(visit.to.url)) {
+			pendingHomePaginationScroll = false;
+		}
+
+		// swup 的 visit.to.url 不含锚点，锚点单独存放在 visit.to.hash
+		if (visit.to.hash || getHash(visit.to.url)) {
+			applyVisitLayout(visit);
+		}
 
 		const tocWrapper = document.getElementById("toc-wrapper");
 		tocWrapper?.classList.add("toc-not-ready");
 	});
+
+	swup.hooks.on("content:replace", applyVisitLayout, { before: true });
 
 	swup.hooks.on("page:view", () => {
 		document.getElementById("page-height-extend")?.classList.add("hidden");

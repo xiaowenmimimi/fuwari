@@ -140,7 +140,18 @@ document.addEventListener('astro:after-swap', () => {
         navbar.classList.toggle('navbar-glass', !isTop);
     }
 
-    document.addEventListener('scroll', setTransparentNav);
+    // 用 requestAnimationFrame 节流：每帧最多读取一次滚动位置，避免频繁 scroll 事件里反复触发强制布局
+    let ticking = false;
+    function onScroll() {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+            ticking = false;
+            setTransparentNav();
+        });
+    }
+
+    document.addEventListener('scroll', onScroll, { passive: true });
     document.addEventListener('astro:after-swap', setTransparentNav); // Ensure state is correct after navigation
     setTransparentNav(); // Initial check
 })();
